@@ -261,6 +261,27 @@ public:
     matrix(const string& input) : matrix(parseString(input))
     {
     }
+
+    template <size_t rowCount, size_t columnCount>
+    matrix(const complexNumber (&inputValues)[rowCount][columnCount])
+    {
+        if (rowCount > 100 || columnCount > 100)
+        {
+            cerr << "Error" << endl;
+            return;
+        }
+
+        rows = static_cast<int>(rowCount);
+        columns = static_cast<int>(columnCount);
+
+        for (int row = 0; row < rows; row++)
+        {
+            for (int column = 0; column < columns; column++)
+            {
+                values[row][column] = inputValues[row][column];
+            }
+        }
+    }
 };
 
 #ifndef MATRIX_TEST

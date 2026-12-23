@@ -37,6 +37,21 @@ bool runToStringTest(const string& description, const string& input, const strin
     return passed;
 }
 
+bool runArrayConstructorTest()
+{
+    complexNumber inputValues[2][2] = {};
+    inputValues[0][0] = complexNumber(1.0f, 0.0f);
+    inputValues[0][1] = complexNumber(0.0f, 1.0f);
+    inputValues[1][0] = complexNumber(-2.0f, 0.0f);
+    inputValues[1][1] = complexNumber(3.0f, -1.0f);
+
+    matrix testedMatrix(inputValues);
+    const bool passed = testedMatrix.toString() == "[1 i;-2 3-i]";
+    cout << (passed ? "PASS: " : "FAIL: ")
+         << "constructs a matrix from a 2D complex-number array" << endl;
+    return passed;
+}
+
 string makeSingleRowMatrix(int cellCount)
 {
     string input = "[";
@@ -159,6 +174,7 @@ int main()
     failures += !runToStringTest("formats zeros in the middle of a matrix",
                                  "[1 0 2i;0 0 0;-i 3 0]",
                                  "[1 0 2i;0 0 0;-i 3 0]");
+    failures += !runArrayConstructorTest();
 
     cout << (failures == 0 ? "All tests passed." : "Some tests failed.") << endl;
     return failures == 0 ? 0 : 1;
