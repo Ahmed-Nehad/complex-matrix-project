@@ -1,1 +1,46 @@
-# complex-matrix-project
+# Complex Matrix Project
+
+A C++ project for parsing and working with matrices containing real and complex
+numbers. A matrix is entered as rows separated by semicolons and cells separated
+by spaces, enclosed in square brackets. For example:
+
+```text
+[1 2.13i -i;3-4i 0 5]
+```
+
+## Completed
+
+- Added a `matrix` class with a fixed capacity of 100 rows by 100 columns.
+- Added parsing and validation for the matrix text format, including complex
+  number forms such as `i`, `-7i`, `1+i`, and `3.3-2.5i`.
+- Added row and column count validation and an error message to `cerr` for
+  invalid input.
+- Added `toString()` to format matrix values back into the bracketed format.
+- Added a `main` function that reads one matrix and one operation character,
+  then dispatches to the corresponding operation method.
+- Added `test_matrix.cpp` with 50 tests for parsing, input validation,
+  dimension limits, and string formatting.
+
+## Remaining work
+
+- Define `complexNumber::getReal()` and `complexNumber::getImag()`. Temporary
+  test-only definitions are currently in `test_matrix.cpp`; remove them after
+  the real definitions are added.
+- Implement the matrix operations: addition, subtraction, multiplication,
+  power, transpose, determinant, inverse, and division.
+- Add the required user input handling inside operations that need a second
+  matrix or a power value.
+- Add tests for the completed operations and their invalid-input cases.
+
+The operation methods are currently placeholders: they return an empty matrix,
+or `0` for the determinant. The main program requires the complex-number getter
+definitions to link when its output formatting is used.
+
+## Run the tests
+
+From the project directory:
+
+```sh
+g++ -std=c++11 -Wall -Wextra -pedantic test_matrix.cpp -o test_matrix
+./test_matrix
+```
