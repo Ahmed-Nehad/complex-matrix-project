@@ -1,0 +1,321 @@
+#include <cstdlib>
+#include <iostream>
+#include <regex>
+#include <sstream>
+#include <string>
+
+using namespace std;
+
+class complexNumber
+{
+private:
+    float realPart;
+    float imaginaryPart;
+
+public:
+    complexNumber(float realPart = 0.0f, float imaginaryPart = 0.0f)
+        : realPart(realPart), imaginaryPart(imaginaryPart)
+    {
+    }
+
+    float getReal() const;
+    float getImag() const;
+};
+
+class matrix
+{
+private:
+    bool isValidRow(const string& row) const
+    {
+        static const string complexNumberPattern =
+            R"((?:[+-]?\d+(?:\.\d+)?(?:[+-](?:\d+(?:\.\d+)?)?i)?|[+-]?(?:\d+(?:\.\d+)?)?i))";
+        static const regex invalidCharacters(R"([^0-9+.\-i;\[\] ])");
+        static const regex rowPattern(complexNumberPattern + "(?: " + complexNumberPattern + ")*");
+
+        return !regex_search(row, invalidCharacters) && regex_match(row, rowPattern);
+    }
+
+    void parseComplexCell(const string& cell, float& realPart, float& imaginaryPart) const
+    {
+        realPart = 0.0f;
+        imaginaryPart = 0.0f;
+        const size_t imaginaryUnitPosition = cell.find('i');
+
+        if (imaginaryUnitPosition == string::npos)
+        {
+            realPart = static_cast<float>(atof(cell.c_str()));
+        }
+        else
+        {
+            const size_t signPosition = cell.find_first_of("+-", 1);
+            if (signPosition == string::npos)
+            {
+                const string imaginaryText = cell.substr(0, imaginaryUnitPosition);
+                if (imaginaryText.empty() || imaginaryText == "+")
+                {
+                    imaginaryPart = 1.0f;
+                }
+                else if (imaginaryText == "-")
+                {
+                    imaginaryPart = -1.0f;
+                }
+                else
+                {
+                    imaginaryPart = static_cast<float>(atof(imaginaryText.c_str()));
+                }
+            }
+            else
+            {
+                const string realText = cell.substr(0, signPosition);
+                const string imaginaryText =
+                    cell.substr(signPosition, imaginaryUnitPosition - signPosition);
+                realPart = static_cast<float>(atof(realText.c_str()));
+
+                if (imaginaryText == "+" || imaginaryText == "-")
+                {
+                    imaginaryPart = imaginaryText == "+" ? 1.0f : -1.0f;
+                }
+                else
+                {
+                    imaginaryPart = static_cast<float>(atof(imaginaryText.c_str()));
+                }
+            }
+        }
+    }
+
+    int rows = 0;
+    int columns = 0;
+    complexNumber values[100][100];
+    matrix() = default;
+
+public:
+    string toString() const
+    {
+        string result = "[";
+
+        for (int row = 0; row < rows; row++)
+        {
+            for (int column = 0; column < columns; column++)
+            {
+                float real = values[row][column].getReal();
+                float imaginary = values[row][column].getImag();
+
+                if (real == 0 && imaginary == 0)
+                {
+                    result += '0';
+                }
+
+                if (real != 0)
+                {
+                    ostringstream ss;
+                    ss << real;
+                    string str = ss.str();
+                    result += str;
+                }
+
+                if (imaginary != 0)
+                {
+                    if (real != 0 && imaginary > 0)
+                    {
+                        result += '+';
+                    }
+
+                    if (imaginary == 1)
+                    {
+                        result += 'i';
+                    }
+                    else if (imaginary == -1)
+                    {
+                        result += "-i";
+                    }
+                    else
+                    {
+                        ostringstream ss;
+                        ss << imaginary;
+                        string str = ss.str();
+                        result += str + 'i';
+                    }
+                }
+
+                if (column < columns - 1)
+                {
+                    result += ' ';
+                }
+            }
+
+            if (row < rows - 1)
+            {
+                result += ';';
+            }
+        }
+
+        result += ']';
+        return result;
+    }
+
+    static matrix parseString(const string& input)
+    {
+        matrix parsedMatrix;
+
+        if (input.size() <= 2 || input.front() != '[' || input.back() != ']')
+        {
+            cerr << "Error" << endl;
+            return parsedMatrix;
+        }
+
+        const string matrixText = input.substr(1, input.size() - 2);
+
+        size_t rowStart = 0;
+        while (rowStart <= matrixText.size())
+        {
+            const size_t rowEnd = matrixText.find(';', rowStart);
+            const string row = matrixText.substr(rowStart, rowEnd - rowStart);
+
+            if (!parsedMatrix.isValidRow(row))
+            {
+                cerr << "Error" << endl;
+                return parsedMatrix;
+            }
+
+            istringstream rowStream(row);
+            string cell;
+            int columnIndex = 0;
+            while (rowStream >> cell)
+            {
+                if (parsedMatrix.rows >= 100 || columnIndex >= 100)
+                {
+                    cerr << "Error" << endl;
+                    return parsedMatrix;
+                }
+
+                float realPart = 0.0f;
+                float imaginaryPart = 0.0f;
+                parsedMatrix.parseComplexCell(cell, realPart, imaginaryPart);
+                parsedMatrix.values[parsedMatrix.rows][columnIndex] =
+                    complexNumber(realPart, imaginaryPart);
+                ++columnIndex;
+            }
+
+            if (parsedMatrix.rows == 0)
+            {
+                parsedMatrix.columns = columnIndex;
+            }
+            else if (columnIndex != parsedMatrix.columns)
+            {
+                cerr << "Error" << endl;
+                return parsedMatrix;
+            }
+            ++parsedMatrix.rows;
+
+            if (rowEnd == string::npos)
+            {
+                break;
+            }
+            rowStart = rowEnd + 1;
+        }
+
+        return parsedMatrix;
+    }
+
+    matrix addMatrix()
+    {
+        return matrix();
+    }
+
+    matrix subtractMatrix()
+    {
+        return matrix();
+    }
+
+    matrix multiplyMatrix()
+    {
+        return matrix();
+    }
+
+    matrix powerMatrix()
+    {
+        return matrix();
+    }
+
+    matrix transposeMatrix()
+    {
+        return matrix();
+    }
+
+    float getDeterminant()
+    {
+        return 0.0f;
+    }
+
+    matrix inverseMatrix()
+    {
+        return matrix();
+    }
+
+    matrix divideMatrix()
+    {
+        return matrix();
+    }
+
+    // Receives a string such as "[10 2.13 3;-5 0 4;16.5 1 8]" for the complex-number 2D array.
+    matrix(const string& input) : matrix(parseString(input))
+    {
+    }
+};
+
+#ifndef MATRIX_TEST
+int main()
+{
+    string input;
+    getline(cin, input);
+    matrix inputMatrix(input);
+
+    string operation;
+    if (!getline(cin, operation) || operation.empty())
+    {
+        return 0;
+    }
+
+    if (operation.size() > 1)
+    {
+        cerr << "Error" << endl;
+        return 0;
+    }
+
+    switch (operation[0])
+    {
+    case '+':
+        cout << inputMatrix.addMatrix().toString() << endl;
+        break;
+    case '-':
+        cout << inputMatrix.subtractMatrix().toString() << endl;
+        break;
+    case '*':
+        cout << inputMatrix.multiplyMatrix().toString() << endl;
+        break;
+    case '^':
+        cout << inputMatrix.powerMatrix().toString() << endl;
+        break;
+    case 'T':
+    case 't':
+        cout << inputMatrix.transposeMatrix().toString() << endl;
+        break;
+    case 'D':
+    case 'd':
+        cout << inputMatrix.getDeterminant() << endl;
+        break;
+    case 'I':
+    case 'i':
+        cout << inputMatrix.inverseMatrix().toString() << endl;
+        break;
+    case '/':
+        cout << inputMatrix.divideMatrix().toString() << endl;
+        break;
+    default:
+        cerr << "Error" << endl;
+        break;
+    }
+
+    return 0;
+}
+#endif
