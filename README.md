@@ -16,16 +16,16 @@ by spaces, enclosed in square brackets. For example:
 - Added row and column count validation and an error message to `cerr` for
   invalid input.
 - Added `toString()` to format matrix values back into the bracketed format.
+- Added `complexNumber` getters, arithmetic operators, powers, and roots.
 - Added a `main` function that reads one matrix and one operation character,
   then dispatches to the corresponding operation method.
 - Added `test_matrix.cpp` with 50 tests for parsing, input validation,
   dimension limits, and string formatting.
+- Added `test_complex_number.cpp` with 23 tests for complex-number operations
+  and their error cases.
 
 ## Remaining work
 
-- Define `complexNumber::getReal()` and `complexNumber::getImag()`. Temporary
-  test-only definitions are currently in `test_matrix.cpp`; remove them after
-  the real definitions are added.
 - Implement the matrix operations: addition, subtraction, multiplication,
   power, transpose, determinant, inverse, and division.
 - Add the required user input handling inside operations that need a second
@@ -33,8 +33,7 @@ by spaces, enclosed in square brackets. For example:
 - Add tests for the completed operations and their invalid-input cases.
 
 The operation methods are currently placeholders: they return an empty matrix,
-or `0` for the determinant. The main program requires the complex-number getter
-definitions to link when its output formatting is used.
+or `0` for the determinant.
 
 ## Run the tests
 
@@ -43,4 +42,6 @@ From the project directory:
 ```sh
 g++ -std=c++11 -Wall -Wextra -pedantic test_matrix.cpp -o test_matrix
 ./test_matrix
+g++ -std=c++11 -Wall -Wextra -pedantic test_complex_number.cpp -o test_complex_number
+./test_complex_number
 ```
