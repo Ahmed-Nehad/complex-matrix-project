@@ -1,7 +1,9 @@
 #include <cstdlib>
+#include <cmath>
 #include <iostream>
 #include <regex>
 #include <sstream>
+#include <stdexcept>
 #include <string>
 
 using namespace std;
@@ -13,13 +15,103 @@ private:
     float imaginaryPart;
 
 public:
-    complexNumber(float realPart = 0.0f, float imaginaryPart = 0.0f)
-        : realPart(realPart), imaginaryPart(imaginaryPart)
+    complexNumber(float r = 0.0f, float i = 0.0f)
     {
+        realPart = r;
+        imaginaryPart = i;
     }
 
-    float getReal() const;
-    float getImag() const;
+    float getReal() const
+    {
+        return realPart;
+    }
+
+    float getImag() const
+    {
+        return imaginaryPart;
+    }
+
+    complexNumber operator+(const complexNumber& other) const
+    {
+        return complexNumber(realPart + other.realPart,
+                             imaginaryPart + other.imaginaryPart);
+    }
+
+    complexNumber operator-(const complexNumber& other) const
+    {
+        return complexNumber(realPart - other.realPart,
+                             imaginaryPart - other.imaginaryPart);
+    }
+
+    complexNumber operator*(const complexNumber& other) const
+    {
+        return complexNumber(realPart * other.realPart - imaginaryPart * other.imaginaryPart,
+                             realPart * other.imaginaryPart + imaginaryPart * other.realPart);
+    }
+
+    complexNumber operator/(const complexNumber& other) const
+    {
+        if (fabs(other.realPart) < 1e-6f && fabs(other.imaginaryPart) < 1e-6f)
+        {
+            throw runtime_error("Division by zero");
+        }
+
+        float denom = other.realPart * other.realPart +
+                      other.imaginaryPart * other.imaginaryPart;
+        return complexNumber(
+            (realPart * other.realPart + imaginaryPart * other.imaginaryPart) / denom,
+            (imaginaryPart * other.realPart - realPart * other.imaginaryPart) / denom);
+    }
+
+    complexNumber operator^(float exp) const
+    {
+        float r = sqrt(realPart * realPart + imaginaryPart * imaginaryPart);
+
+        if (r < 1e-6f)
+        {
+            if (exp == 0.0f)
+            {
+                return complexNumber(1.0f, 0.0f);
+            }
+            if (exp > 0.0f)
+            {
+                return complexNumber(0.0f, 0.0f);
+            }
+            throw runtime_error("Division by zero");
+        }
+        if (fabs(exp - round(exp)) < 1e-6f)
+        {
+            int n = static_cast<int>(round(exp));
+            int count = (n < 0) ? -n : n;
+            complexNumber result(1.0f, 0.0f);
+
+            for (int i = 0; i < count; i++)
+            {
+                result = result * (*this);
+            }
+
+            if (n < 0)
+            {
+                result = complexNumber(1.0f, 0.0f) / result;
+            }
+
+            return result;
+        }
+        float theta = atan2(imaginaryPart, realPart);
+        float newR = pow(r, exp);
+        float newTheta = theta * exp;
+        return complexNumber(newR * cos(newTheta), newR * sin(newTheta));
+    }
+
+    complexNumber root(float n) const
+    {
+        if (fabs(n) < 1e-6f)
+        {
+            throw runtime_error("Root degree cannot be zero");
+        }
+
+        return (*this) ^ (1.0f / n);
+    }
 };
 
 class matrix

@@ -1,16 +1,6 @@
 #define MATRIX_TEST
 #include "matrix.cpp"
 
-float complexNumber::getReal() const
-{
-    return realPart;
-}
-
-float complexNumber::getImag() const
-{
-    return imaginaryPart;
-}
-
 bool reportsError(const string& input)
 {
     ostringstream capturedError;
@@ -26,6 +16,63 @@ bool runTest(const string& description, const string& input, bool expectedError)
 {
     const bool passed = reportsError(input) == expectedError;
     cout << (passed ? "PASS: " : "FAIL: ") << description << endl;
+    return passed;
+}
+
+bool nearlyEqual(float actual, float expected)
+{
+    return fabs(actual - expected) < 1e-4f;
+}
+
+bool runComplexNumberTests()
+{
+    const complexNumber a(3.0f, 2.0f);
+    const complexNumber b(1.0f, -4.0f);
+    const complexNumber sum = a + b;
+    const complexNumber difference = a - b;
+    const complexNumber product = a * b;
+    const complexNumber quotient = a / b;
+    const complexNumber square = a ^ 2.0f;
+    const complexNumber squareRoot = complexNumber(3.0f, 4.0f).root(2.0f);
+
+    bool passed = nearlyEqual(sum.getReal(), 4.0f) &&
+                  nearlyEqual(sum.getImag(), -2.0f) &&
+                  nearlyEqual(difference.getReal(), 2.0f) &&
+                  nearlyEqual(difference.getImag(), 6.0f) &&
+                  nearlyEqual(product.getReal(), 11.0f) &&
+                  nearlyEqual(product.getImag(), -10.0f) &&
+                  nearlyEqual(quotient.getReal(), -5.0f / 17.0f) &&
+                  nearlyEqual(quotient.getImag(), 14.0f / 17.0f) &&
+                  nearlyEqual(square.getReal(), 5.0f) &&
+                  nearlyEqual(square.getImag(), 12.0f) &&
+                  nearlyEqual(squareRoot.getReal(), 2.0f) &&
+                  nearlyEqual(squareRoot.getImag(), 1.0f);
+
+    bool divisionByZeroThrown = false;
+    try
+    {
+        const complexNumber ignored = a / complexNumber();
+        (void)ignored;
+    }
+    catch (const runtime_error&)
+    {
+        divisionByZeroThrown = true;
+    }
+
+    bool zeroRootDegreeThrown = false;
+    try
+    {
+        const complexNumber ignored = a.root(0.0f);
+        (void)ignored;
+    }
+    catch (const runtime_error&)
+    {
+        zeroRootDegreeThrown = true;
+    }
+
+    passed = passed && divisionByZeroThrown && zeroRootDegreeThrown;
+    cout << (passed ? "PASS: " : "FAIL: ")
+         << "complex-number arithmetic, powers, roots, and errors" << endl;
     return passed;
 }
 
@@ -175,6 +222,7 @@ int main()
                                  "[1 0 2i;0 0 0;-i 3 0]",
                                  "[1 0 2i;0 0 0;-i 3 0]");
     failures += !runArrayConstructorTest();
+    failures += !runComplexNumberTests();
 
     cout << (failures == 0 ? "All tests passed." : "Some tests failed.") << endl;
     return failures == 0 ? 0 : 1;
