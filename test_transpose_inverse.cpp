@@ -1,6 +1,9 @@
 // Test file for matrix::transposeMatrix() and matrix::inverseMatrix().
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
+#include <regex>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 
