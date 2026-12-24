@@ -58,4 +58,9 @@ g++ -std=c++11 -Wall -Wextra -pedantic test_determinant.cpp -o test_determinant
 ./test_determinant
 g++ -std=c++11 -Wall -Wextra -pedantic test_multiplication_division.cpp -o test_multiplication_division
 ./test_multiplication_division
+./test_end_to_end.sh
 ```
+
+The end-to-end script builds the application in a temporary directory and
+checks command-line input, output, exit status, and error output for normal and
+edge cases across the matrix operations.
