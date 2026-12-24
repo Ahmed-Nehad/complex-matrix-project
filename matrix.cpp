@@ -358,7 +358,20 @@ public:
 
     matrix transposeMatrix()
     {
-        return matrix();
+		if (rows <= 0 || columns <= 0 || rows > 100 || columns > 100) {
+			throw runtime_error("ERROR");
+		}
+        matrix transposedMatrix;
+		transposedMatrix.rows = columns;
+		transposedMatrix.columns = rows;
+        for (int i = 0; i < transposedMatrix.rows; i++)
+		{
+			for (int j = 0; j < transposedMatrix.columns; j++)
+			{
+				transposedMatrix.values[i][j] = values[j][i];
+			}
+		}
+        return transposedMatrix;
     }
 
     complexNumber getComplexDeterminant() const
@@ -431,7 +444,78 @@ public:
 
     matrix inverseMatrix()
     {
-        return matrix();
+        if (rows <= 0 || columns <= 0 || rows != columns || rows > 100)
+        {
+            throw runtime_error("ERROR");
+        }
+		static complexNumber temp[100][100];
+		matrix invertedMatrix;
+        invertedMatrix.rows = rows;
+        invertedMatrix.columns = rows;
+        for (int i = 0; i < invertedMatrix.rows; i++)
+        {
+            for (int j = 0; j < invertedMatrix.columns; j++)
+            {
+                temp[i][j] = values[i][j];
+                if (i==j)
+					invertedMatrix.values[i][j] = complexNumber(1.0f, 0.0f);
+                else 
+                    invertedMatrix.values[i][j] = complexNumber(0.0f, 0.0f);
+            }
+        }
+        for (int column = 0; column < invertedMatrix.columns; column++)
+        {
+            int pivotRow = column;
+            float bestMagSq = temp[column][column].getReal() * temp[column][column].getReal() + temp[column][column].getImag() * temp[column][column].getImag();
+
+            for (int r = column + 1; r < rows; r++)
+            {
+                float magSq = temp[r][column].getReal() * temp[r][column].getReal() + temp[r][column].getImag() * temp[r][column].getImag();
+                if (magSq > bestMagSq)
+                {
+                    bestMagSq = magSq;
+                    pivotRow = r;
+                }
+            }
+            if (bestMagSq < 1e-12f)
+            {
+                throw runtime_error("ERROR");
+            }
+            if (pivotRow != column)
+            {
+                for (int c = 0; c < rows; c++)
+                {
+                    complexNumber t1 = temp[column][c];
+                    temp[column][c] = temp[pivotRow][c];
+                    temp[pivotRow][c] = t1;
+
+                    complexNumber t2 = invertedMatrix.values[column][c];
+                    invertedMatrix.values[column][c] = invertedMatrix.values[pivotRow][c];
+                    invertedMatrix.values[pivotRow][c] = t2;
+                }
+            }
+
+            complexNumber pivot = temp[column][column];
+            for (int i = 0; i < rows; i++)
+            {
+				temp[column][i] = temp[column][i] / pivot;
+				invertedMatrix.values[column][i] = invertedMatrix.values[column][i] / pivot;
+			}
+            for (int row = 0; row < rows; row++)
+            {
+                if (row == column)
+                    continue;
+
+                complexNumber factor = temp[row][column];
+
+                for (int c = 0; c < rows; c++)
+                {
+                    temp[row][c] = temp[row][c] - (factor * temp[column][c]);
+                    invertedMatrix.values[row][c] = invertedMatrix.values[row][c] - (factor * invertedMatrix.values[column][c]);
+                }
+            }
+        }
+        return invertedMatrix;
     }
 
     matrix divideMatrix()
