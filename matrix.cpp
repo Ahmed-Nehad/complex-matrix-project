@@ -311,12 +311,62 @@ public:
 
     matrix addMatrix()
     {
-        return matrix();
+        string secondMatrix;
+        if (!getline(cin, secondMatrix))
+        {
+            throw runtime_error("ERROR");
+        }
+
+        matrix inputMatrix2 = parseString(secondMatrix);
+
+        if (rows != inputMatrix2.rows || columns != inputMatrix2.columns)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        matrix result;
+        result.rows = rows;
+        result.columns = columns;
+
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                result.values[i][j] = values[i][j] + inputMatrix2.values[i][j];
+            }
+        }
+
+        return result;
     }
 
     matrix subtractMatrix()
     {
-        return matrix();
+        string secondMatrix;
+        if (!getline(cin, secondMatrix))
+        {
+            throw runtime_error("ERROR");
+        }
+
+        matrix inputMatrix2 = parseString(secondMatrix);
+
+        if (rows != inputMatrix2.rows || columns != inputMatrix2.columns)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        matrix result;
+        result.rows = rows;
+        result.columns = columns;
+
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                result.values[i][j] = values[i][j] - inputMatrix2.values[i][j];
+            }
+        }
+
+        return result;
     }
 
     matrix multiplyMatrix()
@@ -353,7 +403,65 @@ public:
 
     matrix powerMatrix()
     {
-        return matrix();
+        if (rows <= 0 || columns <= 0 || rows != columns)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        string powerStr;
+        if (!getline(cin, powerStr) || powerStr.empty())
+        {
+            throw runtime_error("ERROR");
+        }
+
+        for (size_t i = 0; i < powerStr.size(); i++)
+        {
+            if (powerStr[i] < '0' || powerStr[i] > '9')
+            {
+                throw runtime_error("ERROR");
+            }
+        }
+
+        int x = stoi(powerStr);
+        if (x <= 0)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        matrix result;
+        result.rows = rows;
+        result.columns = columns;
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                result.values[i][j] = values[i][j];
+            }
+        }
+
+        for (int p = 2; p <= x; p++)
+        {
+            matrix next;
+            next.rows = rows;
+            next.columns = columns;
+
+            for (int i = 0; i < rows; i++)
+            {
+                for (int j = 0; j < columns; j++)
+                {
+                    complexNumber sum = 0;
+                    for (int k = 0; k < columns; k++)
+                    {
+                        sum = sum + (result.values[i][k] * values[k][j]);
+                    }
+                    next.values[i][j] = sum;
+                }
+            }
+
+            result = next;
+        }
+
+        return result;
     }
 
     matrix transposeMatrix()
