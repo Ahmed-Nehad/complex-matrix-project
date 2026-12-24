@@ -15,7 +15,8 @@ by spaces, enclosed in square brackets. For example:
   number forms such as `i`, `-7i`, `1+i`, and `3.3-2.5i`.
 - Added row and column count validation and an error message to `cerr` for
   invalid input.
-- Added `toString()` to format matrix values back into the bracketed format.
+- Added `complexNumber::toString()` for formatting individual complex values
+  and `matrix::toString()` for assembling them into the bracketed matrix format.
 - Added `complexNumber` getters, arithmetic operators, powers, and roots.
 - Added a `main` function that reads one matrix and one operation character,
   then dispatches to the corresponding operation method.

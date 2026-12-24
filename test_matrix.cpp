@@ -46,7 +46,13 @@ bool runComplexNumberTests()
                   nearlyEqual(square.getReal(), 5.0f) &&
                   nearlyEqual(square.getImag(), 12.0f) &&
                   nearlyEqual(squareRoot.getReal(), 2.0f) &&
-                  nearlyEqual(squareRoot.getImag(), 1.0f);
+                  nearlyEqual(squareRoot.getImag(), 1.0f) &&
+                  complexNumber().toString() == "0" &&
+                  complexNumber(3.0f, 0.0f).toString() == "3" &&
+                  complexNumber(0.0f, 1.0f).toString() == "i" &&
+                  complexNumber(0.0f, -1.0f).toString() == "-i" &&
+                  complexNumber(3.0f, 2.0f).toString() == "3+2i" &&
+                  complexNumber(3.0f, -2.0f).toString() == "3-2i";
 
     bool divisionByZeroThrown = false;
     try

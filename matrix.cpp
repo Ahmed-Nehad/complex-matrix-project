@@ -31,6 +31,48 @@ public:
         return imaginaryPart;
     }
 
+    string toString() const
+    {
+        string result;
+
+        if (realPart == 0 && imaginaryPart == 0)
+        {
+            return "0";
+        }
+
+        if (realPart != 0)
+        {
+            ostringstream ss;
+            ss << realPart;
+            result += ss.str();
+        }
+
+        if (imaginaryPart != 0)
+        {
+            if (realPart != 0 && imaginaryPart > 0)
+            {
+                result += '+';
+            }
+
+            if (imaginaryPart == 1)
+            {
+                result += 'i';
+            }
+            else if (imaginaryPart == -1)
+            {
+                result += "-i";
+            }
+            else
+            {
+                ostringstream ss;
+                ss << imaginaryPart;
+                result += ss.str() + 'i';
+            }
+        }
+
+        return result;
+    }
+
     complexNumber operator+(const complexNumber& other) const
     {
         return complexNumber(realPart + other.realPart,
@@ -189,45 +231,7 @@ public:
         {
             for (int column = 0; column < columns; column++)
             {
-                float real = values[row][column].getReal();
-                float imaginary = values[row][column].getImag();
-
-                if (real == 0 && imaginary == 0)
-                {
-                    result += '0';
-                }
-
-                if (real != 0)
-                {
-                    ostringstream ss;
-                    ss << real;
-                    string str = ss.str();
-                    result += str;
-                }
-
-                if (imaginary != 0)
-                {
-                    if (real != 0 && imaginary > 0)
-                    {
-                        result += '+';
-                    }
-
-                    if (imaginary == 1)
-                    {
-                        result += 'i';
-                    }
-                    else if (imaginary == -1)
-                    {
-                        result += "-i";
-                    }
-                    else
-                    {
-                        ostringstream ss;
-                        ss << imaginary;
-                        string str = ss.str();
-                        result += str + 'i';
-                    }
-                }
+                result += values[row][column].toString();
 
                 if (column < columns - 1)
                 {
