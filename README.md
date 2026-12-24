@@ -20,6 +20,8 @@ by spaces, enclosed in square brackets. For example:
   and `matrix::toString()` for assembling them into the bracketed matrix format.
 - Added `complexNumber` getters, arithmetic operators, powers, and roots.
 - Added `matrix::getComplexDeterminant()` using pivoted elimination.
+- Added matrix multiplication and division. Division uses a Gauss-Jordan
+  matrix inverse and complex-number arithmetic.
 - Added a `main` function that reads one matrix and one operation character,
   then dispatches to the corresponding operation method.
 - Added `test_matrix.cpp` with 50 tests for parsing, input validation,
@@ -28,14 +30,15 @@ by spaces, enclosed in square brackets. For example:
   and their error cases.
 - Added `test_determinant.cpp` for real and complex determinants, singular
   matrices, and non-square input.
+- Added `test_multiplication_division.cpp` for real and complex products,
+  division, and invalid dimensions or singular divisors.
 
 ## Remaining work
 
-- Implement the matrix operations: addition, subtraction, multiplication,
-  power, transpose, inverse, and division.
+- Implement matrix addition, subtraction, power, and transpose.
 - Add the required user input handling inside operations that need a second
   matrix or a power value.
-- Add tests for the completed operations and their invalid-input cases.
+- Add tests for the remaining operations and their invalid-input cases.
 
 The remaining operation methods are currently placeholders and return an empty
 matrix.
@@ -51,4 +54,6 @@ g++ -std=c++11 -Wall -Wextra -pedantic test_complex_number.cpp -o test_complex_n
 ./test_complex_number
 g++ -std=c++11 -Wall -Wextra -pedantic test_determinant.cpp -o test_determinant
 ./test_determinant
+g++ -std=c++11 -Wall -Wextra -pedantic test_multiplication_division.cpp -o test_multiplication_division
+./test_multiplication_division
 ```

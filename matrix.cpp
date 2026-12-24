@@ -217,6 +217,33 @@ private:
         }
     }
 
+    matrix multipliedBy(const matrix& other) const
+    {
+        if (columns != other.rows)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        matrix result;
+        result.rows = rows;
+        result.columns = other.columns;
+
+        for (int row = 0; row < result.rows; row++)
+        {
+            for (int column = 0; column < result.columns; column++)
+            {
+                complexNumber sum;
+                for (int index = 0; index < columns; index++)
+                {
+                    sum = sum + values[row][index] * other.values[index][column];
+                }
+                result.values[row][column] = sum;
+            }
+        }
+
+        return result;
+    }
+
     int rows = 0;
     int columns = 0;
     complexNumber values[100][100];
@@ -321,7 +348,14 @@ public:
 
     matrix multiplyMatrix()
     {
-        return matrix();
+        string secondMatrixText;
+        if (!getline(cin, secondMatrixText))
+        {
+            throw runtime_error("ERROR");
+        }
+
+        const matrix secondMatrix = parseString(secondMatrixText);
+        return multipliedBy(secondMatrix);
     }
 
     matrix powerMatrix()
@@ -402,14 +436,103 @@ public:
         return det;
     }
 
-    matrix inverseMatrix()
+    matrix inverseMatrix() const
     {
-        return matrix();
+        if (rows <= 0 || columns <= 0 || rows != columns)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        complexNumber augmented[100][200];
+        for (int row = 0; row < rows; row++)
+        {
+            for (int column = 0; column < columns; column++)
+            {
+                augmented[row][column] = values[row][column];
+                augmented[row][column + columns] =
+                    complexNumber(row == column ? 1.0f : 0.0f, 0.0f);
+            }
+        }
+
+        for (int column = 0; column < columns; column++)
+        {
+            int pivotRow = column;
+            float bestMagnitudeSquared =
+                augmented[column][column].getReal() * augmented[column][column].getReal() +
+                augmented[column][column].getImag() * augmented[column][column].getImag();
+
+            for (int row = column + 1; row < rows; row++)
+            {
+                const float magnitudeSquared =
+                    augmented[row][column].getReal() * augmented[row][column].getReal() +
+                    augmented[row][column].getImag() * augmented[row][column].getImag();
+                if (magnitudeSquared > bestMagnitudeSquared)
+                {
+                    bestMagnitudeSquared = magnitudeSquared;
+                    pivotRow = row;
+                }
+            }
+
+            if (bestMagnitudeSquared < 1e-12f)
+            {
+                throw runtime_error("ERROR");
+            }
+
+            if (pivotRow != column)
+            {
+                for (int index = 0; index < 2 * columns; index++)
+                {
+                    const complexNumber temp = augmented[column][index];
+                    augmented[column][index] = augmented[pivotRow][index];
+                    augmented[pivotRow][index] = temp;
+                }
+            }
+
+            const complexNumber pivot = augmented[column][column];
+            for (int index = 0; index < 2 * columns; index++)
+            {
+                augmented[column][index] = augmented[column][index] / pivot;
+            }
+
+            for (int row = 0; row < rows; row++)
+            {
+                if (row == column)
+                {
+                    continue;
+                }
+
+                const complexNumber factor = augmented[row][column];
+                for (int index = 0; index < 2 * columns; index++)
+                {
+                    augmented[row][index] =
+                        augmented[row][index] - factor * augmented[column][index];
+                }
+            }
+        }
+
+        matrix result;
+        result.rows = rows;
+        result.columns = columns;
+        for (int row = 0; row < rows; row++)
+        {
+            for (int column = 0; column < columns; column++)
+            {
+                result.values[row][column] = augmented[row][column + columns];
+            }
+        }
+        return result;
     }
 
     matrix divideMatrix()
     {
-        return matrix();
+        string secondMatrixText;
+        if (!getline(cin, secondMatrixText))
+        {
+            throw runtime_error("ERROR");
+        }
+
+        const matrix secondMatrix = parseString(secondMatrixText);
+        return multipliedBy(secondMatrix.inverseMatrix());
     }
 
     // Receives a string such as "[10 2.13 3;-5 0 4;16.5 1 8]" for the complex-number 2D array.
