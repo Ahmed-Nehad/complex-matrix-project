@@ -32,13 +32,12 @@ by spaces, enclosed in square brackets. For example:
 
 - Implement the matrix operations: addition, subtraction, multiplication,
   power, transpose, inverse, and division.
-- Connect `getComplexDeterminant()` to the determinant operation dispatch.
 - Add the required user input handling inside operations that need a second
   matrix or a power value.
 - Add tests for the completed operations and their invalid-input cases.
 
-The operation methods are currently placeholders: they return an empty matrix,
-or `0` for the determinant.
+The remaining operation methods are currently placeholders and return an empty
+matrix.
 
 ## Run the tests
 

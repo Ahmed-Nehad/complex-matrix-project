@@ -338,11 +338,6 @@ public:
         return matrix();
     }
 
-    float getDeterminant()
-    {
-        return 0.0f;
-    }
-
     complexNumber getComplexDeterminant() const
     {
         if (rows <= 0 || columns <= 0 || rows != columns || rows > 100)
@@ -487,7 +482,7 @@ int main()
         break;
     case 'D':
     case 'd':
-        cout << inputMatrix.getDeterminant() << endl;
+        cout << inputMatrix.getComplexDeterminant().toString() << endl;
         break;
     case 'I':
     case 'i':
