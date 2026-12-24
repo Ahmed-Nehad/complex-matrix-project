@@ -37,9 +37,9 @@ int main()
     {
         (void)m4.getComplexDeterminant();
     }
-    catch (const std::runtime_error&)
+    catch (const std::runtime_error& error)
     {
-        threwError = true;
+        threwError = std::string(error.what()) == "ERROR";
     }
     assert(threwError);
 

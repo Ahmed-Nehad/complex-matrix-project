@@ -95,7 +95,7 @@ public:
     {
         if (fabs(other.realPart) < 1e-6f && fabs(other.imaginaryPart) < 1e-6f)
         {
-            throw runtime_error("Division by zero");
+            throw runtime_error("ERROR");
         }
 
         float denom = other.realPart * other.realPart +
@@ -119,7 +119,7 @@ public:
             {
                 return complexNumber(0.0f, 0.0f);
             }
-            throw runtime_error("Division by zero");
+            throw runtime_error("ERROR");
         }
         if (fabs(exp - round(exp)) < 1e-6f)
         {
@@ -149,7 +149,7 @@ public:
     {
         if (fabs(n) < 1e-6f)
         {
-            throw runtime_error("Root degree cannot be zero");
+            throw runtime_error("ERROR");
         }
 
         return (*this) ^ (1.0f / n);
@@ -255,8 +255,7 @@ public:
 
         if (input.size() <= 2 || input.front() != '[' || input.back() != ']')
         {
-            cerr << "Error" << endl;
-            return parsedMatrix;
+            throw runtime_error("ERROR");
         }
 
         const string matrixText = input.substr(1, input.size() - 2);
@@ -269,8 +268,7 @@ public:
 
             if (!parsedMatrix.isValidRow(row))
             {
-                cerr << "Error" << endl;
-                return parsedMatrix;
+                throw runtime_error("ERROR");
             }
 
             istringstream rowStream(row);
@@ -280,8 +278,7 @@ public:
             {
                 if (parsedMatrix.rows >= 100 || columnIndex >= 100)
                 {
-                    cerr << "Error" << endl;
-                    return parsedMatrix;
+                    throw runtime_error("ERROR");
                 }
 
                 float realPart = 0.0f;
@@ -298,8 +295,7 @@ public:
             }
             else if (columnIndex != parsedMatrix.columns)
             {
-                cerr << "Error" << endl;
-                return parsedMatrix;
+                throw runtime_error("ERROR");
             }
             ++parsedMatrix.rows;
 
@@ -426,8 +422,7 @@ public:
     {
         if (rowCount > 100 || columnCount > 100)
         {
-            cerr << "Error" << endl;
-            return;
+            throw runtime_error("ERROR");
         }
 
         rows = static_cast<int>(rowCount);
@@ -446,56 +441,62 @@ public:
 #ifndef MATRIX_TEST
 int main()
 {
-    string input;
-    getline(cin, input);
-    matrix inputMatrix(input);
-
-    string operation;
-    if (!getline(cin, operation) || operation.empty())
+    try
     {
+        string input;
+        getline(cin, input);
+        matrix inputMatrix(input);
+
+        string operation;
+        if (!getline(cin, operation) || operation.empty())
+        {
+            throw runtime_error("ERROR");
+        }
+
+        if (operation.size() > 1)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        switch (operation[0])
+        {
+        case '+':
+            cout << inputMatrix.addMatrix().toString() << endl;
+            break;
+        case '-':
+            cout << inputMatrix.subtractMatrix().toString() << endl;
+            break;
+        case '*':
+            cout << inputMatrix.multiplyMatrix().toString() << endl;
+            break;
+        case '^':
+            cout << inputMatrix.powerMatrix().toString() << endl;
+            break;
+        case 'T':
+        case 't':
+            cout << inputMatrix.transposeMatrix().toString() << endl;
+            break;
+        case 'D':
+        case 'd':
+            cout << inputMatrix.getComplexDeterminant().toString() << endl;
+            break;
+        case 'I':
+        case 'i':
+            cout << inputMatrix.inverseMatrix().toString() << endl;
+            break;
+        case '/':
+            cout << inputMatrix.divideMatrix().toString() << endl;
+            break;
+        default:
+            throw runtime_error("ERROR");
+        }
+
         return 0;
     }
-
-    if (operation.size() > 1)
+    catch (const exception&)
     {
-        cerr << "Error" << endl;
-        return 0;
+        cerr << "ERROR" << endl;
+        return 1;
     }
-
-    switch (operation[0])
-    {
-    case '+':
-        cout << inputMatrix.addMatrix().toString() << endl;
-        break;
-    case '-':
-        cout << inputMatrix.subtractMatrix().toString() << endl;
-        break;
-    case '*':
-        cout << inputMatrix.multiplyMatrix().toString() << endl;
-        break;
-    case '^':
-        cout << inputMatrix.powerMatrix().toString() << endl;
-        break;
-    case 'T':
-    case 't':
-        cout << inputMatrix.transposeMatrix().toString() << endl;
-        break;
-    case 'D':
-    case 'd':
-        cout << inputMatrix.getComplexDeterminant().toString() << endl;
-        break;
-    case 'I':
-    case 'i':
-        cout << inputMatrix.inverseMatrix().toString() << endl;
-        break;
-    case '/':
-        cout << inputMatrix.divideMatrix().toString() << endl;
-        break;
-    default:
-        cerr << "Error" << endl;
-        break;
-    }
-
-    return 0;
 }
 #endif

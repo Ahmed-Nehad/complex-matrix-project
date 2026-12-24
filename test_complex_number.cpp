@@ -78,8 +78,15 @@ void checkError(const string& name, int errorCase)
     }
     catch (const runtime_error& e)
     {
-        cout << "caught \"" << e.what() << "\" -> PASS" << endl;
-        passedCount++;
+        if (string(e.what()) == "ERROR")
+        {
+            cout << "caught \"" << e.what() << "\" -> PASS" << endl;
+            passedCount++;
+        }
+        else
+        {
+            cout << "caught \"" << e.what() << "\" -> FAIL" << endl;
+        }
     }
 }
 

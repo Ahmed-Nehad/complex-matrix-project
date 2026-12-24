@@ -3,13 +3,17 @@
 
 bool reportsError(const string& input)
 {
-    ostringstream capturedError;
-    streambuf* originalErrorBuffer = cerr.rdbuf(capturedError.rdbuf());
+    try
+    {
+        matrix testedMatrix(input);
+        (void)testedMatrix;
+    }
+    catch (const runtime_error& error)
+    {
+        return string(error.what()) == "ERROR";
+    }
 
-    matrix testedMatrix(input);
-
-    cerr.rdbuf(originalErrorBuffer);
-    return capturedError.str() == "Error\n";
+    return false;
 }
 
 bool runTest(const string& description, const string& input, bool expectedError)

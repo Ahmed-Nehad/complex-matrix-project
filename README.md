@@ -14,7 +14,8 @@ by spaces, enclosed in square brackets. For example:
 - Added parsing and validation for the matrix text format, including complex
   number forms such as `i`, `-7i`, `1+i`, and `3.3-2.5i`.
 - Added row and column count validation and an error message to `cerr` for
-  invalid input.
+  invalid input. Validation and arithmetic errors throw `runtime_error("ERROR")`;
+  `main` catches them and prints `ERROR`.
 - Added `complexNumber::toString()` for formatting individual complex values
   and `matrix::toString()` for assembling them into the bracketed matrix format.
 - Added `complexNumber` getters, arithmetic operators, powers, and roots.
