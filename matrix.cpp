@@ -343,6 +343,74 @@ public:
         return 0.0f;
     }
 
+    complexNumber getComplexDeterminant() const
+    {
+        if (rows <= 0 || columns <= 0 || rows != columns || rows > 100)
+        {
+            throw runtime_error("ERROR");
+        }
+
+        int n = rows;
+        static complexNumber work[100][100];
+        for (int r = 0; r < n; r++)
+        {
+            for (int c = 0; c < n; c++)
+            {
+                work[r][c] = values[r][c];
+            }
+        }
+
+        complexNumber det(1.0f, 0.0f);
+
+        for (int col = 0; col < n; col++)
+        {
+            int pivotRow = col;
+            float bestMagSq = work[col][col].getReal() * work[col][col].getReal() +
+                              work[col][col].getImag() * work[col][col].getImag();
+
+            for (int r = col + 1; r < n; r++)
+            {
+                float magSq = work[r][col].getReal() * work[r][col].getReal() +
+                              work[r][col].getImag() * work[r][col].getImag();
+                if (magSq > bestMagSq)
+                {
+                    bestMagSq = magSq;
+                    pivotRow = r;
+                }
+            }
+
+            if (bestMagSq < 1e-12f)
+            {
+                return complexNumber(0.0f, 0.0f);
+            }
+
+            if (pivotRow != col)
+            {
+                for (int c = col; c < n; c++)
+                {
+                    complexNumber temp = work[col][c];
+                    work[col][c] = work[pivotRow][c];
+                    work[pivotRow][c] = temp;
+                }
+                det = det * complexNumber(-1.0f, 0.0f);
+            }
+
+            complexNumber pivotVal = work[col][col];
+            for (int r = col + 1; r < n; r++)
+            {
+                complexNumber factor = work[r][col] / pivotVal;
+                for (int c = col; c < n; c++)
+                {
+                    work[r][c] = work[r][c] - (factor * work[col][c]);
+                }
+            }
+
+            det = det * pivotVal;
+        }
+
+        return det;
+    }
+
     matrix inverseMatrix()
     {
         return matrix();

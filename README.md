@@ -18,17 +18,21 @@ by spaces, enclosed in square brackets. For example:
 - Added `complexNumber::toString()` for formatting individual complex values
   and `matrix::toString()` for assembling them into the bracketed matrix format.
 - Added `complexNumber` getters, arithmetic operators, powers, and roots.
+- Added `matrix::getComplexDeterminant()` using pivoted elimination.
 - Added a `main` function that reads one matrix and one operation character,
   then dispatches to the corresponding operation method.
 - Added `test_matrix.cpp` with 50 tests for parsing, input validation,
   dimension limits, and string formatting.
 - Added `test_complex_number.cpp` with 23 tests for complex-number operations
   and their error cases.
+- Added `test_determinant.cpp` for real and complex determinants, singular
+  matrices, and non-square input.
 
 ## Remaining work
 
 - Implement the matrix operations: addition, subtraction, multiplication,
-  power, transpose, determinant, inverse, and division.
+  power, transpose, inverse, and division.
+- Connect `getComplexDeterminant()` to the determinant operation dispatch.
 - Add the required user input handling inside operations that need a second
   matrix or a power value.
 - Add tests for the completed operations and their invalid-input cases.
@@ -45,4 +49,6 @@ g++ -std=c++11 -Wall -Wextra -pedantic test_matrix.cpp -o test_matrix
 ./test_matrix
 g++ -std=c++11 -Wall -Wextra -pedantic test_complex_number.cpp -o test_complex_number
 ./test_complex_number
+g++ -std=c++11 -Wall -Wextra -pedantic test_determinant.cpp -o test_determinant
+./test_determinant
 ```
