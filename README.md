@@ -1,53 +1,47 @@
 # Complex Matrix Project
 
-A C++ project for parsing and working with matrices containing real and complex
-numbers. A matrix is entered as rows separated by semicolons and cells separated
-by spaces, enclosed in square brackets. For example:
+A C++ program for parsing and operating on matrices whose entries are real or
+complex numbers. Matrices have a maximum capacity of 100 rows by 100 columns.
+
+## Input format
+
+Enter a matrix on the first line. Enclose it in square brackets, separate
+columns with spaces, and separate rows with semicolons:
 
 ```text
 [1 2.13i -i;3-4i 0 5]
 ```
 
-## Completed
+Supported complex values include real numbers (`-2.5`), imaginary values
+(`i`, `-7i`, `9.3i`), and combined values (`1+i`, `23-12i`).
 
-- Added a `matrix` class with a fixed capacity of 100 rows by 100 columns.
-- Added parsing and validation for the matrix text format, including complex
-  number forms such as `i`, `-7i`, `1+i`, and `3.3-2.5i`.
-- Added row and column count validation and an error message to `cerr` for
-  invalid input. Validation and arithmetic errors throw `runtime_error("ERROR")`;
-  `main` catches them and prints `ERROR`.
-- Added `complexNumber::toString()` for formatting individual complex values
-  and `matrix::toString()` for assembling them into the bracketed matrix format.
-- Added `complexNumber` getters, arithmetic operators, powers, and roots.
-- Added `matrix::getComplexDeterminant()` using pivoted elimination.
-- Added matrix multiplication and a division method that checks dimensions
-  and the divisor determinant, then calls the inverse placeholder.
-- Added a `main` function that reads one matrix and one operation character,
-  then dispatches to the corresponding operation method.
-- Added `test_matrix.cpp` with 50 tests for parsing, input validation,
-  dimension limits, and string formatting.
-- Added `test_complex_number.cpp` with 23 tests for complex-number operations
-  and their error cases.
-- Added `test_determinant.cpp` for real and complex determinants, singular
-  matrices, and non-square input.
-- Added `test_multiplication_division.cpp` for real and complex products and
-  division. Multiplication and division validation pass; successful division
-  result cases remain failing until `inverseMatrix()` is implemented.
+On the next line, enter one operation:
 
-## Remaining work
+| Symbol | Operation | Additional input |
+| --- | --- | --- |
+| `+` | Add another matrix | A matrix on the next line |
+| `-` | Subtract another matrix | A matrix on the next line |
+| `*` | Multiply by another matrix | A matrix on the next line |
+| `/` | Divide by another matrix (multiply by its inverse) | A matrix on the next line |
+| `^` | Raise the matrix to a positive integer power | The power on the next line |
+| `T` | Transpose | None |
+| `D` | Calculate the complex determinant | None |
+| `I` | Calculate the inverse | None |
 
-- Implement `inverseMatrix()` so matrix division can produce a result.
-- Implement matrix addition, subtraction, power, and transpose.
-- Add the required user input handling inside operations that need a second
-  matrix or a power value.
-- Add tests for the remaining operations and their invalid-input cases.
+Results are printed in the same bracketed matrix format, except determinants,
+which are printed as complex values. Invalid input, incompatible dimensions,
+singular matrices, or unsupported operations produce `ERROR` on standard error.
 
-The remaining operation methods are currently placeholders and return an empty
-matrix.
+## Build and run
 
-## Run the tests
+```sh
+g++ -std=c++11 -Wall -Wextra -pedantic matrix.cpp -o matrix
+./matrix
+```
 
-From the project directory:
+## Tests
+
+Run all standalone test programs:
 
 ```sh
 g++ -std=c++11 -Wall -Wextra -pedantic test_matrix.cpp -o test_matrix
@@ -58,9 +52,17 @@ g++ -std=c++11 -Wall -Wextra -pedantic test_determinant.cpp -o test_determinant
 ./test_determinant
 g++ -std=c++11 -Wall -Wextra -pedantic test_multiplication_division.cpp -o test_multiplication_division
 ./test_multiplication_division
+g++ -std=c++11 -Wall -Wextra -pedantic test_add.cpp -o test_add
+./test_add
+g++ -std=c++11 -Wall -Wextra -pedantic test_subtract.cpp -o test_subtract
+./test_subtract
+g++ -std=c++11 -Wall -Wextra -pedantic test_power.cpp -o test_power
+./test_power
+g++ -std=c++11 -Wall -Wextra -pedantic test_transpose_inverse.cpp -o test_transpose_inverse
+./test_transpose_inverse
 ./test_end_to_end.sh
 ```
 
-The end-to-end script builds the application in a temporary directory and
-checks command-line input, output, exit status, and error output for normal and
-edge cases across the matrix operations.
+The end-to-end script compiles the application in a temporary directory and
+checks command-line input, output, exit status, and error output across normal
+and edge cases.
